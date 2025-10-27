@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Hak Cipta Defender v3.0</title>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --card-bg: rgba(255,255,255,0.95);
+    }
+    body { font-family: 'Poppins', sans-serif; background: linear-gradient(180deg,#eef2ff 0%, #e0f2fe 100%); min-height:100vh; }
+
+    .char-wrap { width:110px; height:110px; display:flex; align-items:center; justify-content:center; margin:0 auto; }
+    .jump { animation: jump 700ms cubic-bezier(.25,.8,.25,1); }
+    @keyframes jump {
+      0% { transform: translateY(0) scale(1); }
+      35% { transform: translateY(-32px) scale(1.05); }
+      70% { transform: translateY(6px) scale(0.98); }
+      100% { transform: translateY(0) scale(1); }
+    }
+    .shake { animation: shake 550ms cubic-bezier(.36,.07,.19,.97); }
+    @keyframes shake {
+      0% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-3deg); }
+      40% { transform: translateX(8px) rotate(3deg); }
+      60% { transform: translateX(-6px) rotate(-2deg); }
+      80% { transform: translateX(6px) rotate(2deg); }
+      100% { transform: translateX(0) rotate(0); }
+    }
+    .level-up { animation: levelUp 900ms ease; }
+    @keyframes levelUp {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0 rgba(0,0,0,0)); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 12px 24px rgba(79,70,229,0.15)); }
+      100% { transform: scale(1); filter: drop-shadow(0 8px 12px rgba(79,70,229,0.08)); }
+    }
+
+    .fade { animation: fade .35s ease; }
+    @keyframes fade { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform:translateY(0);} }
+
+    @media (max-width:420px){
+      .char-wrap{ width:88px; height:88px; }
+    }
+
+    .lb-item { display:flex; justify-content:space-between; gap:8px; align-items:center; padding:8px 10px; border-radius:8px; }
+  </style>
+</head>
+<body class="flex items-center justify-center p-4">
+
+  <div class="w-full max-w-3xl">
+    <div class="bg-[var(--card-bg)] rounded-3xl shadow-2xl p-6 md:p-8">
+      <header class="flex items-center justify-between mb-4">
+        <div>
+          <h1 class="text-2xl md:text-3xl font-extrabold text-indigo-700">🎓 Hak Cipta Defender v3.0</h1>
+          <p class="text-sm text-gray-600">Mode: <span id="modeLabel" class="font-medium">Survival + Level</span> · Responsive · Leaderboard lokal</p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnLeaderboard" class="px-3 py-2 bg-indigo-600 text-white rounded-lg text-sm hover:bg-indigo-700">Leaderboard</button>
+          <button id="btnStudy" class="px-3 py-2 bg-gray-100 rounded-lg text-sm hover:bg-gray-200">Mode Belajar</button>
+        </div>
+      </header>
+
+      <main class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <section class="md:col-span-2 bg-white rounded-2xl p-4 shadow-inner">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-4">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-500">Level</span>
+                <div id="levelBadge" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-semibold">1</div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-500">Skor</span>
+                <div id="scoreBadge" class="px-2 py-1 bg-indigo-50 text-indigo-700 rounded-lg font-semibold">0</div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-1 text-sm text-gray-500">
+                <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 12H4" /></svg>
+                <span id="livesDisplay" class="font-medium">❤️ x3</span>
+              </div>
+              <div class="text-sm text-gray-500">Soal <span id="qIndex">0</span>/<span id="qTotal">0</span></div>
+            </div>
+          </div>
+
+          <div class="flex flex-col md:flex-row items-center md:items-start gap-6">
+            <div class="w-full md:w-36 text-center">
+              <div class="char-wrap bg-gradient-to-br from-white to-indigo-50 rounded-xl p-3 shadow">
+                <svg id="charSVG" viewBox="0 0 120 120" class="select-none" width="100" height="100" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="g1" x1="0" x2="1">
+                      <stop offset="0" stop-color="#7c3aed"/>
+                      <stop offset="1" stop-color="#4f46e5"/>
+                    </linearGradient>
+                  </defs>
+                  <circle cx="60" cy="48" r="26" fill="url(#g1)"/>
+                  <circle cx="50" cy="42" r="4" fill="#fff"/>
+                  <circle cx="70" cy="42" r="4" fill="#fff"/>
+                  <path d="M48 54c4 3 12 3 16 0" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+                  <path d="M60 80 L48 66 L60 56 L72 66 Z" fill="#a78bfa" opacity="0.9"/>
+                </svg>
+              </div>
+              <div class="mt-3 text-xs text-gray-500">Karakter Defender</div>
+            </div>
+
+            <div class="flex-1">
+              <div id="questionCard" class="bg-indigo-50 rounded-xl p-4 mb-3">
+                <div id="questionText" class="text-lg md:text-xl font-semibold text-indigo-800">Tekan Mulai untuk bermain!</div>
+                <div class="mt-2 text-sm text-gray-600" id="hintText">Pertanyaan diambil dari Pasal 5–7 Hak Cipta.</div>
+              </div>
+
+              <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+              <div class="mt-3 flex items-center justify-between">
+                <div class="w-2/3">
+                  <div class="h-2 bg-gray-200 rounded-full">
+                    <div id="timeBar" class="h-2 bg-indigo-500 rounded-full transition-all" style="width:100%"></div>
+                  </div>
+                </div>
+                <div class="text-sm text-gray-500 font-medium" id="timerText">15s</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="bg-white rounded-2xl p-4 shadow-inner flex flex-col gap-4">
+          <div class="flex flex-col gap-2">
+            <button id="startBtn" class="w-full py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">Mulai Game</button>
+            <button id="restartBtn" class="w-full py-2 bg-gray-100 rounded-lg hover:bg-gray-200 hidden">Restart</button>
+          </div>
+
+          <div class="pt-2 border-t">
+            <h3 class="text-sm font-semibold text-gray-700 mb-2">Leaderboard (Top 5)</h3>
+            <div id="lbPreview" class="space-y-2">
+            </div>
+            <button id="clearLbBtn" class="mt-3 text-xs text-red-600 hover:underline">Hapus semua leaderboard</button>
+          </div>
+
+          <div class="pt-3 border-t mt-auto text-xs text-gray-500">
+            Tips: Main cepat & benar untuk naik level. Gunakan <strong>Mode Belajar</strong> untuk membaca ringkasan pasal.
+          </div>
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <div id="modalRoot"></div>
+
+<script>
+
+const QUESTIONS = [
+  { q: "Hak moral merupakan hak yang melekat secara abadi pada ...", opts: ["Negara","Penerbit","Pencipta","Pemegang lisensi"], a: "Pencipta", explain: "Pasal 5 ayat (1): Hak moral melekat pada pencipta." },
+  { q: "Salah satu hak moral pencipta adalah ...", opts: ["Menjual hasil ciptaan tanpa izin","Tetap mencantumkan nama pada salinan ciptaan","Menghapus nama pencipta dari ciptaan","Mengalihkan hak cipta sepenuhnya"], a: "Tetap mencantumkan nama pada salinan ciptaan", explain: "Pasal 5 huruf (a): mencantumkan nama atau tidak." },
+  { q: "Informasi manajemen Hak Cipta berfungsi untuk ...", opts: ["Menghapus data ciptaan","Mengidentifikasi orisinalitas ciptaan","Meniru karya lain","Mengganti nama pencipta"], a: "Mengidentifikasi orisinalitas ciptaan", explain: "Pasal 7 ayat (1): identifikasi orisinalitas." },
+  { q: "Informasi elektronik Hak Cipta meliputi ...", opts: ["Keterangan elektronik tentang ciptaan & pencipta","Data pribadi pencipta","Kode lisensi perangkat lunak","Klaim hak paten"], a: "Keterangan elektronik tentang ciptaan & pencipta", explain: "Pasal 7 ayat (2): informasi elektronik mengandung keterangan ciptaan." },
+  { q: "Hak moral tetap melekat walau hak cipta telah ...", opts:["Dihapus","Dialihkan","Ditiru","Dijual"], a:"Dialihkan", explain:"Hak moral tidak dapat dialihkan meskipun hak cipta dialihkan (Pasal 5 ayat 3)." }
+];
+
+
+let questions = []; 
+let current = 0;
+let score = 0;
+let lives = 3;
+let level = 1;
+let timer = 0;
+let timerInterval = null;
+const baseTime = 15; 
+
+
+const startBtn = document.getElementById('startBtn');
+const restartBtn = document.getElementById('restartBtn');
+const btnLeaderboard = document.getElementById('btnLeaderboard');
+const btnStudy = document.getElementById('btnStudy');
+const questionText = document.getElementById('questionText');
+const hintText = document.getElementById('hintText');
+const optionsGrid = document.getElementById('optionsGrid');
+const timerText = document.getElementById('timerText');
+const timeBar = document.getElementById('timeBar');
+const qIndex = document.getElementById('qIndex');
+const qTotal = document.getElementById('qTotal');
+const scoreBadge = document.getElementById('scoreBadge');
+const levelBadge = document.getElementById('levelBadge');
+const livesDisplay = document.getElementById('livesDisplay');
+const lbPreview = document.getElementById('lbPreview');
+const modalRoot = document.getElementById('modalRoot');
+const charSVG = document.getElementById('charSVG');
+
+
+const sCorrect = new Audio('https://actions.google.com/sounds/v1/cartoon/clang_and_wobble.ogg');
+const sWrong = new Audio('https://actions.google.com/sounds/v1/cartoon/wood_plank_flicks.ogg');
+const sLevel = new Audio('https://actions.google.com/sounds/v1/cartoon/wood_twang.ogg');
+const sGameOver = new Audio('https://actions.google.com/sounds/v1/cartoon/concussive_drum_hit.ogg');
+
+const LB_KEY = 'hc_defender_lb_v1';
+
+function getLeaderboard(){
+  const raw = localStorage.getItem(LB_KEY);
+  if (!raw) return [];
+  try { return JSON.parse(raw); } catch(e){ return []; }
+}
+function saveLeaderboard(list){
+  localStorage.setItem(LB_KEY, JSON.stringify(list));
+}
+function addScoreToLB(name, score){
+  const lb = getLeaderboard();
+  lb.push({name,score,date: Date.now()});
+  lb.sort((a,b)=> b.score - a.score || a.date - b.date);
+  saveLeaderboard(lb.slice(0,50)); 
+}
+function clearLeaderboard(){
+  localStorage.removeItem(LB_KEY);
+  renderLbPreview();
+}
+
+function renderLbPreview(){
+  const lb = getLeaderboard().slice(0,5);
+  lbPreview.innerHTML = '';
+  if (lb.length === 0){
+    lbPreview.innerHTML = '<div class="text-xs text-gray-400">Belum ada skor. Main dulu yuk!</div>';
+    return;
+  }
+  lb.forEach((it,idx)=>{
+    const el = document.createElement('div');
+    el.className = 'lb-item bg-indigo-50';
+    el.innerHTML = `
+      <div class="flex items-center gap-3">
+        <div class="w-8 text-sm font-semibold text-indigo-700">${idx+1}.</div>
+        <div class="text-sm">
+          <div class="font-medium text-gray-700">${escapeHtml(it.name)}</div>
+          <div class="text-xs text-gray-400">${new Date(it.date).toLocaleString()}</div>
+        </div>
+      </div>
+      <div class="text-sm font-semibold text-indigo-700">${it.score}</div>
+    `;
+    lbPreview.appendChild(el);
+  });
+}
+
+
+function shuffle(a){
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+
+function initGame(){
+  renderLbPreview();
+  qTotal.textContent = QUESTIONS.length;
+  optionsGrid.innerHTML = '';
+  questionText.textContent = 'Tekan Mulai untuk bermain!';
+  hintText.textContent = 'Pertanyaan diambil dari Pasal 5–7 Hak Cipta.';
+  scoreBadge.textContent = '0';
+  levelBadge.textContent = '1';
+  livesDisplay.textContent = '❤️ x3';
+}
+function startGame(){
+  questions = shuffle([...QUESTIONS]);
+  current = 0; score = 0; lives = 3; level = 1;
+  scoreBadge.textContent = score;
+  levelBadge.textContent = level;
+  updateLives();
+  restartBtn.classList.remove('hidden');
+
+  showQuestion();
+}
+function showQuestion(){
+  if (current >= questions.length) return endGame();
+  const Q = questions[current];
+  qIndex.textContent = current+1;
+  qTotal.textContent = questions.length;
+  questionText.innerHTML = escapeHtml(Q.q);
+  hintText.textContent = `Level ${level} · soal berbasis Pasal 5–7`;
+  optionsGrid.innerHTML = '';
+
+  const opts = shuffle([...Q.opts]);
+  opts.forEach(opt=>{
+    const btn = document.createElement('button');
+    btn.className = 'py-3 px-3 text-sm md:text-base rounded-xl bg-white border border-indigo-100 hover:bg-indigo-50 transition shadow-sm';
+    btn.innerHTML = escapeHtml(opt);
+    btn.onclick = ()=> chooseAnswer(btn, opt, Q);
+    optionsGrid.appendChild(btn);
+  });
+
+  resetTimeBar();
+
+  const sec = Math.max(6, baseTime - (level-1)*2); // min 6s
+  startTimer(sec);
+}
+function chooseAnswer(btn, opt, Q){
+  Array.from(optionsGrid.children).forEach(b=>b.disabled = true);
+  clearInterval(timerInterval);
+
+  const correct = opt.trim() === Q.a.trim();
+  if (correct){
+    onCorrect(btn, Q);
+  } else {
+    onWrong(btn, Q);
+  }
+}
+function onCorrect(btn, Q){
+  btn.classList.add('bg-green-500','text-white');
+  score++;
+  scoreBadge.textContent = score;
+
+  triggerCharAnim('jump');
+  sCorrect.tryPlay?.(); 
+  try { sCorrect.currentTime = 0; sCorrect.play(); } catch(e){}
+
+  showTemporaryFeedback(true, Q.explain, ()=>{
+    current++;
+    if (current % 3 === 0) {
+      levelUp();
+    } else {
+      showQuestion();
+    }
+  });
+}
+function onWrong(btn, Q){
+  btn.classList.add('bg-red-400','text-white');
+  lives--;
+  updateLives();
+
+  triggerCharAnim('shake');
+  try { sWrong.currentTime = 0; sWrong.play(); } catch(e){}
+
+  if (lives <= 0){
+    showTemporaryFeedback(false, "Kamu kehilangan semua nyawa. " + Q.explain, ()=> gameOver());
+  } else {
+    showTemporaryFeedback(false, Q.explain, ()=>{
+      current++;
+      showQuestion();
+    });
+  }
+}
+function levelUp(){
+  level++;
+  levelBadge.textContent = level;
+  triggerCharAnim('level-up');
+  try { sLevel.currentTime = 0; sLevel.play(); } catch(e){}
+  showTemporaryFeedback(true, `Level naik! Sekarang Level ${level}`, ()=>{
+    showQuestion();
+  });
+}
+
+
+function startTimer(seconds){
+  timer = seconds;
+  timerText.textContent = `${timer}s`;
+  updateTimeBar(100);
+  clearInterval(timerInterval);
+  const total = seconds;
+  timerInterval = setInterval(()=>{
+    timer--;
+    if (timer <= 0){
+      clearInterval(timerInterval);
+      lives--;
+      updateLives();
+      triggerCharAnim('shake');
+      try { sWrong.currentTime = 0; sWrong.play(); } catch(e){}
+      if (lives <= 0) {
+        showTemporaryFeedback(false, 'Waktu habis! Kamu kehilangan semua nyawa.', ()=> gameOver());
+      } else {
+        showTemporaryFeedback(false, 'Waktu habis! ' + (questions[current]?.explain || ''), ()=>{
+          current++;
+          showQuestion();
+        });
+      }
+      return;
+    }
+    timerText.textContent = `${timer}s`;
+    const pct = Math.max(0, (timer/total)*100);
+    updateTimeBar(pct);
+  }, 1000);
+}
+function resetTimeBar(){
+  updateTimeBar(100);
+  timerText.textContent = `${baseTime}s`;
+}
+function updateTimeBar(pct){
+  timeBar.style.width = pct + '%';
+  if (pct < 35) timeBar.classList.add('bg-red-500'), timeBar.classList.remove('bg-indigo-500');
+  else timeBar.classList.add('bg-indigo-500'), timeBar.classList.remove('bg-red-500');
+}
+
+
+function showTemporaryFeedback(isGood, message, cb){
+  const prev = hintText.textContent;
+  hintText.textContent = message;
+  hintText.classList.add(isGood ? 'text-green-600' : 'text-red-600');
+  setTimeout(()=>{
+    hintText.classList.remove('text-green-600','text-red-600');
+    hintText.textContent = prev;
+    if (typeof cb === 'function') cb();
+  }, 1100);
+}
+
+function triggerCharAnim(type){
+  charSVG.classList.remove('jump','shake','level-up');
+  void charSVG.offsetWidth;
+  if (type === 'jump') charSVG.classList.add('jump');
+  else if (type === 'shake') charSVG.classList.add('shake');
+  else if (type === 'level-up') charSVG.classList.add('level-up');
+}
+
+function updateLives(){
+  livesDisplay.textContent = `❤️ x${lives}`;
+}
+function gameOver(){
+  clearInterval(timerInterval);
+  try { sGameOver.currentTime = 0; sGameOver.play(); } catch(e){}
+  openSaveScoreModal();
+}
+function endGame(){
+  clearInterval(timerInterval);
+  openSaveScoreModal();
+}
+
+
+function openSaveScoreModal(){
+  // build modal HTML
+  const html = `
+  <div id="modalBackdrop" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+    <div class="w-full max-w-md p-5 bg-white rounded-xl shadow-lg">
+      <h3 class="text-lg font-semibold text-indigo-700 mb-2">Permainan selesai 🎉</h3>
+      <p class="text-sm text-gray-600 mb-4">Skor kamu: <span class="font-bold text-indigo-700">${score}</span></p>
+      <label class="text-xs text-gray-500">Masukkan nama (untuk leaderboard)</label>
+      <input id="playerName" class="mt-2 w-full border border-gray-200 rounded-lg px-3 py-2 focus:outline-indigo-300" placeholder="Nama kamu..." maxlength="20" />
+      <div class="mt-4 flex gap-2">
+        <button id="saveScoreBtn" class="flex-1 py-2 bg-indigo-600 text-white rounded-lg">Simpan Skor</button>
+        <button id="skipSaveBtn" class="flex-1 py-2 bg-gray-100 rounded-lg">Lewati</button>
+      </div>
+      <div class="mt-3 text-xs text-gray-400">Kamu bisa melihat leaderboard penuh kapan saja lewat tombol Leaderboard.</div>
+    </div>
+  </div>
+  `;
+  modalRoot.innerHTML = html;
+
+  document.getElementById('playerName').focus();
+  document.getElementById('saveScoreBtn').onclick = ()=>{
+    const name = document.getElementById('playerName').value.trim() || 'Anon';
+    addScoreToLB(name, score);
+    modalRoot.innerHTML = '';
+    renderLbModal();
+    renderLbPreview();
+    resetToIdle();
+  };
+  document.getElementById('skipSaveBtn').onclick = ()=>{
+    modalRoot.innerHTML = '';
+    resetToIdle();
+  };
+}
+
+/* full leaderboard modal */
+function renderLbModal(){
+  const lb = getLeaderboard();
+  let rows = '';
+  if (lb.length === 0) rows = '<div class="text-sm text-gray-500">Belum ada skor disimpan.</div>';
+  else {
+    rows = lb.slice(0,20).map((it,idx)=>`
+      <div class="flex items-center justify-between p-2 rounded-lg ${idx<3? 'bg-yellow-50':'bg-gray-50'} mb-2">
+        <div>
+          <div class="font-medium text-gray-700">${idx+1}. ${escapeHtml(it.name)}</div>
+          <div class="text-xs text-gray-400">${new Date(it.date).toLocaleString()}</div>
+        </div>
+        <div class="font-semibold text-indigo-700">${it.score}</div>
+      </div>
+    `).join('');
+  }
+  const html = `
+  <div id="modalBackdrop2" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-2xl p-5 bg-white rounded-xl shadow-lg overflow-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-semibold text-indigo-700">Leaderboard</h3>
+        <div class="flex gap-2">
+          <button id="exportLb" class="text-xs px-3 py-1 bg-gray-100 rounded">Ekspor</button>
+          <button id="closeLb" class="text-xs px-3 py-1 bg-gray-100 rounded">Tutup</button>
+        </div>
+      </div>
+      <div>${rows}</div>
+    </div>
+  </div>
+  `;
+  modalRoot.innerHTML = html;
+  document.getElementById('closeLb').onclick = ()=> modalRoot.innerHTML = '';
+  document.getElementById('exportLb').onclick = ()=>{
+    const lb = getLeaderboard();
+    const blob = new Blob([JSON.stringify(lb, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'hc_leaderboard.json'; a.click();
+    URL.revokeObjectURL(url);
+  };
+}
+
+/* -------------------------
+   UI helpers
+   ------------------------- */
+function resetToIdle(){
+  // show final state on UI and allow restart
+  questionText.textContent = 'Selesai — cek leaderboard atau main lagi!';
+  hintText.textContent = `Skor: ${score} · Level: ${level}`;
+  optionsGrid.innerHTML = '';
+  updateLives();
+  startBtn.textContent = 'Main Lagi';
+}
+
+/* -------------------------
+   Bind events
+   ------------------------- */
+startBtn.addEventListener('click', startGame);
+restartBtn.addEventListener('click', ()=> location.reload());
+btnLeaderboard.addEventListener('click', ()=> renderLbModal());
+btnStudy.addEventListener('click', ()=> showStudyMode());
+document.getElementById('clearLbBtn').addEventListener('click', ()=>{
+  if (confirm('Hapus semua leaderboard? Tindakan ini tidak bisa dibatalkan.')) {
+    clearLeaderboard();
+  }
+});
+
+
+function showStudyMode(){
+  const html = `
+  <div id="studyModal" class="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+    <div class="w-full max-w-2xl p-6 bg-white rounded-xl shadow-lg overflow-auto">
+      <div class="flex items-start justify-between gap-4">
+        <h3 class="text-lg font-semibold text-indigo-700">Mode Belajar — Ringkasan Pasal 5–7</h3>
+        <button id="closeStudy" class="text-sm bg-gray-100 px-3 py-1 rounded">Tutup</button>
+      </div>
+      <div class="mt-4 text-sm text-gray-700 space-y-3">
+        <div><b>Pasal 5:</b> Menjelaskan hak moral pencipta yang melekat secara abadi, seperti hak mencantumkan nama, menggunakan nama samaran, mengubah ciptaan, dan mempertahankan integritas karya.</div>
+        <div><b>Pasal 6:</b> Menyebutkan perlindungan hak moral serta penggunaan informasi manajemen hak cipta untuk melindungi hak moral pencipta.</div>
+        <div><b>Pasal 7:</b> Menitikberatkan informasi manajemen Hak Cipta dan informasi elektronik Hak Cipta yang membantu identifikasi orisinalitas, hubungan antara pencipta dan ciptaan, serta keterangan elektronik terkait ciptaan.</div>
+      </div>
+      <div class="mt-6 text-right">
+        <button id="startFromStudy" class="bg-indigo-600 text-white px-4 py-2 rounded-lg">Main dari sini</button>
+      </div>
+    </div>
+  </div>
+  `;
+  modalRoot.innerHTML = html;
+  document.getElementById('closeStudy').onclick = ()=> modalRoot.innerHTML = '';
+  document.getElementById('startFromStudy').onclick = ()=>{
+    modalRoot.innerHTML = '';
+    startGame();
+  };
+}
+
+initGame();
+</script>
+</body>
+</html>
